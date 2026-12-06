@@ -28,6 +28,22 @@ var audioEffects = []string{
 	"演唱会现场", "独享立体声", "狂嗨LIVE", "民谣音效", "极重低音", "嘻哈音效",
 }
 
+// cvipEffects are the presets the desktop client marks CVIP, its black vinyl
+// membership: the same 30 presets, with the ten the client puts a CVIP pill
+// beside in its 3.1.12 panel.
+var cvipEffects = map[string]bool{
+	"高解析人声":        true,
+	"360°环绕":       true,
+	"动感电音":         true,
+	"HiFi现场":       true,
+	"HiFi电子管":      true,
+	"怀旧卡带机":        true,
+	"NINEONE#专属音效": true,
+	"摇滚经典":         true,
+	"复古收音机":        true,
+	"毛不易专属音效":      true,
+}
+
 // effectNow says which effect plays, as the popover shows it beside its switch.
 func (a *app) effectNow() string {
 	switch {
@@ -65,7 +81,7 @@ func (a *app) effectsButton(c *ui.Context, color ui.Color) {
 			ui.Box(c).Grow(1)
 			ui.Text(c, a.effectNow()).FontSize(12).TextColor(a.pal.muted).SingleLine()
 		})
-		ui.Grid(c).Columns(3).GapX(8).GapY(6).Children(func() {
+		ui.Grid(c).Columns(2).GapX(8).GapY(6).Children(func() {
 			for _, name := range audioEffects {
 				a.effectsCell(c, name)
 			}
@@ -107,7 +123,17 @@ func (a *app) effectsCell(c *ui.Context, name string) {
 		pose.Scale = 0.97
 	}
 	cell.AnimatePose(pose, ui.Snappy)
-	cell.Children(func() { ui.Text(c, label).FontSize(12).FontWeight(600).TextColor(fg).SingleLine() })
+	cell.Children(func() {
+		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, label).FontSize(12).FontWeight(600).TextColor(fg).SingleLine()
+			if cvipEffects[name] {
+				badge := ui.Badge(c, "CVIP")
+				if !on {
+					badge.Opacity(0.55)
+				}
+			}
+		})
+	})
 	// Picking a preset turns the effects on, as the client does: one that
 	// leaves them off would take the click and change nothing.
 	if cell.Clicked() {
