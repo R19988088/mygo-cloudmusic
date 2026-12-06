@@ -12,7 +12,7 @@ import (
 // off.
 func (a *app) applyEffect() {
 	var e *player.Effect
-	if a.settings.EffectsOn {
+	if a.settings.EffectsOn && !svipEffects[a.settings.Effect] {
 		e = effectPreset(a.settings.Effect)
 	}
 	a.pl.SetEffect(e)
@@ -79,6 +79,8 @@ func (a *app) effectNow() string {
 		return "已关闭"
 	case a.settings.Effect == "":
 		return "未选择"
+	case svipEffects[a.settings.Effect]:
+		return a.settings.Effect + "（SVIP 未解锁）"
 	}
 	return a.settings.Effect
 }
@@ -133,10 +135,12 @@ func (a *app) effectsCell(c *ui.Context, name string) {
 		label += "·"
 	}
 	cell := ui.ButtonBase(c.Key("fx-" + name)).Height(30).PaddingX(8).Radius(8).Center().Label(name)
+	locked := svipEffects[name]
+	cell.Disabled(locked)
 	on := a.settings.EffectsOn
 	sel := a.settings.Effect == name
 	fill, fg := ui.Transparent, a.pal.text
-	if effectPreset(name) == nil {
+	if locked || effectPreset(name) == nil {
 		fg = a.pal.muted
 	}
 	if !on && !sel {
@@ -147,8 +151,11 @@ func (a *app) effectsCell(c *ui.Context, name string) {
 		fill, fg = a.pal.accent.Alpha(0.13), a.pal.accent
 	case sel:
 		fill, fg = a.pal.accent.Alpha(0.13), a.pal.muted
-	case cell.Hovered():
+	case !locked && cell.Hovered():
 		fill = a.pal.hover
+	}
+	if locked {
+		fill, fg = ui.Transparent, a.pal.muted
 	}
 	cell.Background(cell.AnimateColor("bg", fill, ui.Animation{Duration: 120 * time.Millisecond}))
 	pose := ui.Pose{}
@@ -164,7 +171,7 @@ func (a *app) effectsCell(c *ui.Context, name string) {
 	})
 	// Picking a preset turns the effects on, as the client does: one that
 	// leaves them off would take the click and change nothing.
-	if cell.Clicked() {
+	if !locked && cell.Clicked() {
 		a.settings.Effect, a.settings.EffectsOn = name, true
 		a.settings.save()
 		a.applyEffect()
