@@ -113,3 +113,97 @@ func TestReverbRings(t *testing.T) {
 		t.Fatal("nothing rang on after the song")
 	}
 }
+
+// A preset whose whole voice is an impulse still plays the song, and a one
+// tap impulse at unity leaves it exactly as loud as it went in.
+func TestFIRDeltaKeepsLevel(t *testing.T) {
+	const rate = 44100
+	src := func() *tone {
+		return &tone{hz: 500, rate: rate, frames: rate * 2, gain: 0.2}
+	}
+	plain := newEffectChain(src(), nil)
+	delta := newEffectChain(src(), &Effect{FIR: &FIR{
+		L: []float32{1}, R: []float32{1}, Rate: rate,
+	}})
+	got, want := rms(t, delta, time.Second), rms(t, plain, time.Second)
+	if math.Abs(got-want) > want*0.02 {
+		t.Fatalf("delta FIR at %.4f, %.4f without it", got, want)
+	}
+}
+
+// The convolution is a wet layer over the dry voice, not a replacement: a
+// unity-gain impulse leaves the level alone, and a 2x impulse only lifts it
+// by the wet share.
+func TestFIRDefaultMixLeavesTheDryVoice(t *testing.T) {
+	const rate = 44100
+	src := func() *tone {
+		return &tone{hz: 500, rate: rate, frames: rate * 2, gain: 0.2}
+	}
+	plain := newEffectChain(src(), nil)
+	lifted := newEffectChain(src(), &Effect{FIR: &FIR{
+		L: []float32{2}, R: []float32{2}, Rate: rate,
+	}})
+	got, want := rms(t, lifted, time.Second), rms(t, plain, time.Second)
+	if math.Abs(got-want*1.2) > want*0.02 {
+		t.Fatalf("2x FIR at %.4f, %.4f without it, want 1.2x", got, want)
+	}
+}
+
+// A two tap average is a low pass: it takes the top off a high tone.
+func TestFIRTakesTheTopOff(t *testing.T) {
+	const rate = 44100
+	ir := &FIR{L: []float32{0.5, 0.5}, R: []float32{0.5, 0.5}, Rate: rate, Mix: 1}
+	high := newEffectChain(&tone{hz: 10000, rate: rate, frames: rate * 2, gain: 0.2}, &Effect{FIR: ir})
+	plain := newEffectChain(&tone{hz: 10000, rate: rate, frames: rate * 2, gain: 0.2}, nil)
+	got, want := rms(t, high, time.Second), rms(t, plain, time.Second)
+	if got >= want*0.9 {
+		t.Fatalf("10 kHz at %.4f, %.4f without the impulse", got, want)
+	}
+}
+
+// The longest impulse the client ships is 4096 taps; this says how much of a
+// second's song the convolution spends to play it.
+func BenchmarkFIR4096(b *testing.B) {
+	const rate = 44100
+	ir := make([]float32, 4096)
+	for i := range ir {
+		ir[i] = float32(math.Sin(float64(i)*0.01) * 0.01)
+	}
+	e := &Effect{FIR: &FIR{L: ir, R: ir, Rate: rate}}
+	for i := 0; i < b.N; i++ {
+		c := newEffectChain(&tone{hz: 500, rate: rate, frames: rate * 2, gain: 0.2}, e)
+		buf := make([]float32, 1024)
+		for {
+			n, err := c.Read(buf)
+			if n == 0 || err != nil {
+				break
+			}
+		}
+	}
+}
+
+// A parametric band lifts the tone at its centre, as the v2 chain of the
+// clear-vocal preset does.
+func TestParametricEQLiftsItsBand(t *testing.T) {
+	const rate, frames = 44100, 44100
+	e := &Effect{PEQ: []PEQBand{{Type: 8, Freq: 1000, Gain: 6, Q: 1}}}
+	lifted := newEffectChain(&tone{hz: 1000, rate: rate, frames: frames * 2, gain: 0.2}, e)
+	plain := newEffectChain(&tone{hz: 1000, rate: rate, frames: frames * 2, gain: 0.2}, nil)
+	got, want := rms(t, lifted, time.Second), rms(t, plain, time.Second)
+	if got < want*1.5 {
+		t.Fatalf("1 kHz at %.4f, %.4f without the parametric band", got, want)
+	}
+}
+
+// The limiter pulls a loud tone under its threshold instead of letting the
+// last soft clip do all the work.
+func TestLimiterPullsPeaksDown(t *testing.T) {
+	const rate, frames = 44100, 44100
+	e := &Effect{Limiter: &Limiter{Threshold: -0.8, Ratio: 4, Attack: 0.005, Release: 0.12}}
+	limited := newEffectChain(&tone{hz: 500, rate: rate, frames: frames * 2, gain: 1}, e)
+	plain := newEffectChain(&tone{hz: 500, rate: rate, frames: frames * 2, gain: 1}, nil)
+	got, want := rms(t, limited, time.Second), rms(t, plain, time.Second)
+	if got >= want*0.95 {
+		t.Fatalf("limited tone at %.4f, %.4f without the limiter", got, want)
+	}
+}

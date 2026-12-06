@@ -70,10 +70,6 @@ func (a *app) effectsButton(c *ui.Context, color ui.Color) {
 				a.effectsCell(c, name)
 			}
 		})
-		// The ones the client changes by convolution alone are a dot: the
-		// desktop client's own sound, which we have no coefficients for.
-		ui.Text(c, "· 的预设靠卷积音色变化，暂未复现，选它声音不变").
-			FontSize(11).TextColor(a.pal.muted).SingleLine()
 	})
 }
 
@@ -81,8 +77,8 @@ func (a *app) effectsButton(c *ui.Context, color ui.Color) {
 // accent, the others only show it under the pointer, and all of them fade
 // while the effects are off.
 func (a *app) effectsCell(c *ui.Context, name string) {
-	// A preset we have the parameters of; the others change the client's
-	// sound through convolution, which leaves them their name alone.
+	// The presets all carry their parameters now; a missing one would still
+	// show its name, greyed, rather than pretend to play.
 	label := name
 	if effectPreset(name) == nil {
 		label += "·"
