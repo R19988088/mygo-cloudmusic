@@ -65,7 +65,7 @@ func (a *app) effectBadge(c *ui.Context, name string, faded bool) {
 			b.Opacity(0.55)
 		}
 	case cvipEffects[name]:
-		b := ui.Image(c, cvipBadge).Size(37, 16)
+		b := ui.Image(c, cvipBadge).Size(22.2, 9.6)
 		if faded {
 			b.Opacity(0.55)
 		}
