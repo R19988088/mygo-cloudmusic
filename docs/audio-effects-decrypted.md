@@ -98,17 +98,17 @@ p00、p02、p03、p04、p08、p09、p10、p11、p13、p14、p15、p16、p17、p1
 - 带 SVIP 的一项：8D环绕。它没有随包 `.ncae`，MyGo 用旋转、宽度和房间做近似，能出声、能听出方向变化，但不是原版字节级模型。
 - 与未登录 Windows 面板的旧 30 项相比：新增 8D环绕；「专辑定制音效」改名为「《不完美人生指南》专属音效」，「毛不易专属音效」改名为「毛不易《小王》专属音效」；整体顺序也换成了客户端登录后的「更多音效」顺序。
 - 民谣音效、极重低音、嘻哈音效在客户端底部，确认没有会员胶囊。
-- UI 用 2 列排 31 项，按行优先保持上表顺序；CVIP 用客户端徽标裁出的位图（33×14），SVIP 用金色胶囊。
+- UI 用 2 列排 31 项，按行优先保持上表顺序；CVIP 用客户端徽标裁出的位图（37×16），SVIP 用金色胶囊。
 
 ## MyGo 侧实现
 
 - `internal/player/effect.go`：新增 `Presence`、`Rotate`、`FIR`；新增 `firUnit` 双声道直接卷积、`resampleFIR` 到歌曲采样率、`rotateUnit` 慢速左右交叉淡化。`FIR.Mix` 为湿声比例，未设置时取 0.2，卷积输出与干声按 0.8/0.2 叠加。
 - `internal/app/preset_ir.go`：`go:embed preset_ir/*.wav`，解析 RIFF 的 float32/PCM16、单/双声道。
 - `internal/app/ui_effects.go`：31 项顺序与登录后的客户端一致；`cvipEffects` 标出十项黑胶会员音效，`svipEffects` 标出 8D环绕；弹层在名字右侧画会员徽标，不做会员拦截。
-- `internal/app/cvip_icon.go` + `internal/app/assets/cvip_badge.png`：把参考图里的 CVIP 徽标裁成透明字标，再放进 33×14 的黑色圆角胶囊；C 的红点和字母轮廓都保留。
+- `internal/app/cvip_icon.go` + `internal/app/assets/cvip_badge.png`：把参考图里的 CVIP 徽标裁成透明字标，再放进 37×16 的黑色圆角胶囊；C 的红点和字母轮廓都保留。
 - `internal/app/presets_effect.go`：31 条预设表，8 个 IR 在 `init()` 挂到对应 `Effect`；8D环绕的旋转/宽度是近似。
 - 处理顺序按客户端参数 dump 调整：混响 → Presence/Width → Rotate → 图形 EQ/Bass/Treble → 参量 EQ → FIR → 限幅/softClip。
-- `internal/app/presets_effect_test.go`：检查 30 个预设都有 Effect、8 个 IR 的帧数与 44100 Hz、IR 非静音且无 NaN/Inf。
+- `internal/app/presets_effect_test.go`：检查 31 项都有 Effect、8 个 IR 的帧数与 44100 Hz、IR 非静音且无 NaN/Inf。
 
 ## 目前仍是近似的部分
 

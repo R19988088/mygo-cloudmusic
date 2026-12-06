@@ -57,15 +57,15 @@ var svipEffects = map[string]bool{
 func (a *app) effectBadge(c *ui.Context, name string, faded bool) {
 	switch {
 	case svipEffects[name]:
-		b := ui.Box(c).Height(14).PaddingX(4).Radius(7).Background(ui.RGBA(212, 165, 86, 0.18)).
+		b := ui.Box(c).Height(16).PaddingX(4).Radius(8).Background(ui.RGBA(212, 165, 86, 0.18)).
 			AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-			ui.Text(c, "SVIP").FontSize(7).FontWeight(800).TextColor(ui.RGB(176, 120, 32))
+			ui.Text(c, "SVIP").FontSize(7.5).FontWeight(800).TextColor(ui.RGB(176, 120, 32))
 		})
 		if faded {
 			b.Opacity(0.55)
 		}
 	case cvipEffects[name]:
-		b := ui.Image(c, cvipBadge).Size(33, 14)
+		b := ui.Image(c, cvipBadge).Size(37, 16)
 		if faded {
 			b.Opacity(0.55)
 		}
