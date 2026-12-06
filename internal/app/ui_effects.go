@@ -18,30 +18,58 @@ func (a *app) applyEffect() {
 	a.pl.SetEffect(e)
 }
 
-// audioEffects are the effects the player offers, in the order the desktop
-// client lists them: the six recommended ones first, then every other one.
+// audioEffects are the effects the player offers, in the order the logged-in
+// Mac client's "更多音效" panel lists them: two columns, row by row. The
+// client's curated row above this list is a recommendation, not another set of
+// presets, so it is not repeated here.
 var audioEffects = []string{
-	"3D环绕", "清澈人声", "高解析人声", "360°环绕", "超重低音", "LiveHouse现场",
-	"水晶立体声", "动感电音", "HiFi现场", "迷幻电音", "震撼全景", "婉约古风",
-	"环绕立体声", "HiFi电子管", "教堂混响", "怀旧卡带机", "NINEONE#专属音效", "纯净ACG",
-	"摇滚经典", "专辑定制音效", "复古收音机", "毛不易专属音效", "录音棚立体声", "音乐厅",
-	"演唱会现场", "独享立体声", "狂嗨LIVE", "民谣音效", "极重低音", "嘻哈音效",
+	"3D环绕", "怀旧卡带机", "HiFi电子管", "演唱会现场", "360°环绕", "高解析人声",
+	"8D环绕", "震撼全景", "教堂混响", "清澈人声", "摇滚经典", "HiFi现场",
+	"动感电音", "环绕立体声", "水晶立体声", "《不完美人生指南》专属音效", "婉约古风", "独享立体声",
+	"嘻哈音效", "毛不易《小王》专属音效", "纯净ACG", "NINEONE#专属音效", "录音棚立体声", "极重低音",
+	"复古收音机", "狂嗨LIVE", "音乐厅", "超重低音", "LiveHouse现场", "民谣音效", "迷幻电音",
 }
 
-// cvipEffects are the presets the desktop client marks CVIP, its black vinyl
-// membership: the same 30 presets, with the ten the client puts a CVIP pill
-// beside in its 3.1.12 panel.
+// cvipEffects are the presets the logged-in Mac client puts its black CVIP
+// pill beside: the ten that need black vinyl membership.
 var cvipEffects = map[string]bool{
-	"高解析人声":        true,
-	"360°环绕":       true,
-	"动感电音":         true,
-	"HiFi现场":       true,
-	"HiFi电子管":      true,
 	"怀旧卡带机":        true,
-	"NINEONE#专属音效": true,
+	"HiFi电子管":      true,
+	"360°环绕":       true,
+	"高解析人声":        true,
 	"摇滚经典":         true,
+	"HiFi现场":       true,
+	"动感电音":         true,
+	"毛不易《小王》专属音效":  true,
+	"NINEONE#专属音效": true,
 	"复古收音机":        true,
-	"毛不易专属音效":      true,
+}
+
+// svipEffects are the presets the client puts behind SVIP instead: today only
+// 8D环绕, whose badge is gold rather than black.
+var svipEffects = map[string]bool{
+	"8D环绕": true,
+}
+
+// effectBadge is the membership pill the client shows beside a preset. CVIP
+// uses its own bitmap so the C's red dot and the letter shapes survive at
+// badge size; SVIP is drawn as a gold pill.
+func (a *app) effectBadge(c *ui.Context, name string, faded bool) {
+	switch {
+	case svipEffects[name]:
+		b := ui.Box(c).Height(14).PaddingX(4).Radius(7).Background(ui.RGBA(212, 165, 86, 0.18)).
+			AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+			ui.Text(c, "SVIP").FontSize(7).FontWeight(800).TextColor(ui.RGB(176, 120, 32))
+		})
+		if faded {
+			b.Opacity(0.55)
+		}
+	case cvipEffects[name]:
+		b := ui.Image(c, cvipBadge).Size(33, 14)
+		if faded {
+			b.Opacity(0.55)
+		}
+	}
 }
 
 // effectNow says which effect plays, as the popover shows it beside its switch.
@@ -69,7 +97,7 @@ func (a *app) effectsButton(c *ui.Context, color ui.Color) {
 	pop := popoverColors(a.pal.dark)
 	ui.PopoverBase(c.Key("effects-popover"), b, &a.fxOpen, func(panel ui.Element) {
 		panel.AttachTo(b, ui.AnchorTop, ui.AnchorBottom).Margin(0, 0, 11, 0).
-			Width(348).Padding(13, 14, 14, 14).Radius(14).Background(pop.fill).Border(0.5, pop.edge).
+			Width(420).Padding(13, 14, 14, 14).Radius(14).Background(pop.fill).Border(0.5, pop.edge).
 			Shadow(0, 8, 24, -4, ui.RGBA(0, 0, 0, 0.2)).Gap(11).Label("音效")
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 			sw := ui.Switch(c, &a.settings.EffectsOn).Label("音效开关")
@@ -79,7 +107,12 @@ func (a *app) effectsButton(c *ui.Context, color ui.Color) {
 			}
 			ui.Text(c, "音效").FontSize(13).FontWeight(700).TextColor(a.pal.text)
 			ui.Box(c).Grow(1)
-			ui.Text(c, a.effectNow()).FontSize(12).TextColor(a.pal.muted).SingleLine()
+			ui.Row(c).Gap(5).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, a.effectNow()).FontSize(12).TextColor(a.pal.muted).SingleLine()
+				if a.settings.EffectsOn {
+					a.effectBadge(c, a.settings.Effect, false)
+				}
+			})
 		})
 		ui.Grid(c).Columns(2).GapX(8).GapY(6).Children(func() {
 			for _, name := range audioEffects {
@@ -126,12 +159,7 @@ func (a *app) effectsCell(c *ui.Context, name string) {
 	cell.Children(func() {
 		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, label).FontSize(12).FontWeight(600).TextColor(fg).SingleLine()
-			if cvipEffects[name] {
-				badge := ui.Badge(c, "CVIP")
-				if !on {
-					badge.Opacity(0.55)
-				}
-			}
+			a.effectBadge(c, name, !on)
 		})
 	})
 	// Picking a preset turns the effects on, as the client does: one that

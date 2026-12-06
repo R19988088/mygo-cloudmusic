@@ -8,11 +8,11 @@
 
 1. `.ncae` 预设已经在 Mac 客户端里解出，不依赖 Windows 自动点击。
 2. 8 个纯卷积预设的冲激响应（IR）全部拿到，嵌入 MyGo 后帧数、采样率、字节内容与客户端解出的 WAV 完全一致。
-3. 30 个预设全部有可执行的 DSP 单元，不再有“只能看不能响”的预设。
+3. 登录后的客户端列出 31 项音效，MyGo 的 31 项全部有可执行 DSP 单元；8D环绕没有随包 `.ncae`，用旋转/宽度近似，其余 30 项仍按原版解出的模型。
 4. Mac 客户端的「音效」入口已确认可用：播放页底部 `...` →「音效」→ 音效面板；未改包、未注入、未提权。
 5. 已做同曲 A/B：客户端的 FIR 是“干声 + 湿声”的叠加，不是把干声整体替换。按实测把 MyGo 的卷积湿声比例定为 0.2，避免冲激响应把整体电平抬高约 6 dB。
 6. `go build .`、`go test ./internal/...` 均通过；`go test ./...` 仍会因为 `scripts/audioeffects-*` 是 Windows-only（`syscall.NewLazyDLL`）而在 macOS 上构建失败，这与播放器代码无关。
-7. 30 项顺序与 CVIP 胶囊已补进 MyGo 弹层；CVIP 只标注，不拦截播放。
+7. 31 项顺序与会员标记已补进 MyGo 弹层：10 项 CVIP、1 项 SVIP；只标注，不拦截播放。
 
 ## `.ncae` 的解开方式
 
@@ -56,53 +56,57 @@ p00、p02、p03、p04、p08、p09、p10、p11、p13、p14、p15、p16、p17、p1
 - `rotate`：360°环绕的 velocity；
 - `aev2`：仅 p16 清澈人声带完整 v2 链（rvb/se/peq/limiter/bt/eq/cmp）。MyGo 已接入它的 10 段 EQ、5 个开启的参量 EQ 带和一个峰值限幅器。
 
-## 30 项顺序与 CVIP
+## 31 项顺序与会员标记
 
-顺序直接取自 Windows 3.1.12 客户端「音效」面板，MyGo 的 `audioEffects` 与它逐项一致。`CVIP` 是客户端的黑胶会员胶囊，标在需要黑胶会员的音效名旁边；MyGo 目前只做标注，不把音效锁在会员后面。
+顺序取自登录后的 Mac 3.1.12 客户端「更多音效」面板，MyGo 的 `audioEffects` 现在逐项跟它一致。登录后客户端把黑胶会员写作 `CVIP` 黑色胶囊，超级黑胶写作 `SVIP` 金色胶囊；MyGo 只标出会员等级，不把音效锁在会员后面。
 
-| # | 音效 | 模型 | CVIP |
+| # | 音效 | 模型 | 标记 |
 | --- | --- | --- | --- |
 | 1 | 3D环绕 | p29 JSON | — |
-| 2 | 清澈人声 | p16 JSON（v2 链） | — |
-| 3 | 高解析人声 | p06 IR 512 | ● |
-| 4 | 360°环绕 | p00 JSON | ● |
-| 5 | 超重低音 | p01 IR 356 | — |
-| 6 | LiveHouse现场 | p27 JSON | — |
-| 7 | 水晶立体声 | p17 JSON | — |
-| 8 | 动感电音 | p03 JSON | ● |
-| 9 | HiFi现场 | p26 IR 4096 | ● |
-| 10 | 迷幻电音 | p14 JSON | — |
-| 11 | 震撼全景 | p23 IR 933 | — |
-| 12 | 婉约古风 | p18 JSON | — |
-| 13 | 环绕立体声 | p08 JSON | — |
-| 14 | HiFi电子管 | p25 IR 1093 | ● |
-| 15 | 教堂混响 | p10 JSON | — |
-| 16 | 怀旧卡带机 | p07 IR 1835 | ● |
-| 17 | NINEONE#专属音效 | p28 JSON | ● |
-| 18 | 纯净ACG | p02 JSON | — |
-| 19 | 摇滚经典 | p21 JSON | ● |
-| 20 | 专辑定制音效 | p24 JSON | — |
-| 21 | 复古收音机 | p05 IR 2048 | ● |
-| 22 | 毛不易专属音效 | p13 JSON | ● |
+| 2 | 怀旧卡带机 | p07 IR 1835 | CVIP |
+| 3 | HiFi电子管 | p25 IR 1093 | CVIP |
+| 4 | 演唱会现场 | p20 JSON | — |
+| 5 | 360°环绕 | p00 JSON | CVIP |
+| 6 | 高解析人声 | p06 IR 512 | CVIP |
+| 7 | 8D环绕 | 旋转/宽度近似（无 .ncae） | SVIP |
+| 8 | 震撼全景 | p23 IR 933 | — |
+| 9 | 教堂混响 | p10 JSON | — |
+| 10 | 清澈人声 | p16 JSON（v2 链） | — |
+| 11 | 摇滚经典 | p21 JSON | CVIP |
+| 12 | HiFi现场 | p26 IR 4096 | CVIP |
+| 13 | 动感电音 | p03 JSON | CVIP |
+| 14 | 环绕立体声 | p08 JSON | — |
+| 15 | 水晶立体声 | p17 JSON | — |
+| 16 | 《不完美人生指南》专属音效 | p24 JSON | — |
+| 17 | 婉约古风 | p18 JSON | — |
+| 18 | 独享立体声 | p04 JSON | — |
+| 19 | 嘻哈音效 | p19 JSON | — |
+| 20 | 毛不易《小王》专属音效 | p13 JSON | CVIP |
+| 21 | 纯净ACG | p02 JSON | — |
+| 22 | NINEONE#专属音效 | p28 JSON | CVIP |
 | 23 | 录音棚立体声 | p12 IR 1810 | — |
-| 24 | 音乐厅 | p22 JSON | — |
-| 25 | 演唱会现场 | p20 JSON | — |
-| 26 | 独享立体声 | p04 JSON | — |
-| 27 | 狂嗨LIVE | p11 JSON | — |
-| 28 | 民谣音效 | p15 JSON | — |
-| 29 | 极重低音 | p09 JSON | — |
-| 30 | 嘻哈音效 | p19 JSON | — |
+| 24 | 极重低音 | p09 JSON | — |
+| 25 | 复古收音机 | p05 IR 2048 | CVIP |
+| 26 | 狂嗨LIVE | p11 JSON | — |
+| 27 | 音乐厅 | p22 JSON | — |
+| 28 | 超重低音 | p01 IR 356 | — |
+| 29 | LiveHouse现场 | p27 JSON | — |
+| 30 | 民谣音效 | p15 JSON | — |
+| 31 | 迷幻电音 | p14 JSON | — |
 
-- 已确认带 CVIP 的十项：高解析人声、360°环绕、动感电音、HiFi现场、HiFi电子管、怀旧卡带机、NINEONE#专属音效、摇滚经典、复古收音机、毛不易专属音效。
-- 用户在 Windows 面板截了上半部和中下部，最后一行「民谣音效 / 极重低音 / 嘻哈音效」只露出卡片顶部，没有露出胶囊；当前按未带 CVIP 处理。若客户端实际带标，把对应名称加进 `internal/app/ui_effects.go` 的 `cvipEffects` 即可。
-- UI 用 2 列排 30 项，按行优先仍是上面的顺序；每项带 CVIP 时在名字右侧显示一个灰色胶囊，关掉音效时胶囊一起变淡。
+- 带 CVIP 的十项：怀旧卡带机、HiFi电子管、360°环绕、高解析人声、摇滚经典、HiFi现场、动感电音、毛不易《小王》专属音效、NINEONE#专属音效、复古收音机。
+- 带 SVIP 的一项：8D环绕。它没有随包 `.ncae`，MyGo 用旋转、宽度和房间做近似，能出声、能听出方向变化，但不是原版字节级模型。
+- 与未登录 Windows 面板的旧 30 项相比：新增 8D环绕；「专辑定制音效」改名为「《不完美人生指南》专属音效」，「毛不易专属音效」改名为「毛不易《小王》专属音效」；整体顺序也换成了客户端登录后的「更多音效」顺序。
+- 民谣音效、极重低音、嘻哈音效在客户端底部，确认没有会员胶囊。
+- UI 用 2 列排 31 项，按行优先保持上表顺序；CVIP 用客户端徽标裁出的位图（33×14），SVIP 用金色胶囊。
 
 ## MyGo 侧实现
 
 - `internal/player/effect.go`：新增 `Presence`、`Rotate`、`FIR`；新增 `firUnit` 双声道直接卷积、`resampleFIR` 到歌曲采样率、`rotateUnit` 慢速左右交叉淡化。`FIR.Mix` 为湿声比例，未设置时取 0.2，卷积输出与干声按 0.8/0.2 叠加。
 - `internal/app/preset_ir.go`：`go:embed preset_ir/*.wav`，解析 RIFF 的 float32/PCM16、单/双声道。
-- `internal/app/ui_effects.go`：30 项顺序与客户端一致；`cvipEffects` 标出十项黑胶会员音效，弹层在名字右侧画 CVIP 胶囊，不做会员拦截。
-- `internal/app/presets_effect.go`：30 条完整预设表，8 个 IR 在 `init()` 挂到对应 `Effect`。
+- `internal/app/ui_effects.go`：31 项顺序与登录后的客户端一致；`cvipEffects` 标出十项黑胶会员音效，`svipEffects` 标出 8D环绕；弹层在名字右侧画会员徽标，不做会员拦截。
+- `internal/app/cvip_icon.go` + `internal/app/assets/cvip_badge.png`：把参考图里的 CVIP 徽标裁成透明字标，再放进 33×14 的黑色圆角胶囊；C 的红点和字母轮廓都保留。
+- `internal/app/presets_effect.go`：31 条预设表，8 个 IR 在 `init()` 挂到对应 `Effect`；8D环绕的旋转/宽度是近似。
 - 处理顺序按客户端参数 dump 调整：混响 → Presence/Width → Rotate → 图形 EQ/Bass/Treble → 参量 EQ → FIR → 限幅/softClip。
 - `internal/app/presets_effect_test.go`：检查 30 个预设都有 Effect、8 个 IR 的帧数与 44100 Hz、IR 非静音且无 NaN/Inf。
 

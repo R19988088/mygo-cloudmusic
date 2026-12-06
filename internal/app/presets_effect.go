@@ -46,9 +46,15 @@ var effectPresets = map[string]*player.Effect{
 		Reverb:   &player.Reverb{Decay: 3.59, Damping: 0.02, Density: 60, Diffusion: 0.4, Wet: -20, Early: -3},
 	},
 	"录音棚立体声": &player.Effect{},
-	"毛不易专属音效": &player.Effect{
+	"毛不易《小王》专属音效": &player.Effect{
 		Bands:  [10]float64{-5, -4, -2, -0.5, 1.5, 2.5, 0, -3, -5, -5},
 		Reverb: &player.Reverb{Decay: 1, Damping: 0.0225, Density: 80, Diffusion: 1, Wet: -80, Early: -14},
+	},
+	"8D环绕": &player.Effect{
+		Width:    1.6,
+		Presence: 8,
+		Rotate:   &player.Rotate{Velocity: 45},
+		Reverb:   ambienceRoom(1),
 	},
 	"迷幻电音": &player.Effect{
 		Bands: [10]float64{5, 6.09, 2.2, 0, -1.6, 1.5, 0, 1, 2.57, 3.77},
@@ -100,7 +106,7 @@ var effectPresets = map[string]*player.Effect{
 		Reverb: ambienceRoom(3),
 	},
 	"震撼全景": &player.Effect{},
-	"专辑定制音效": &player.Effect{
+	"《不完美人生指南》专属音效": &player.Effect{
 		Bands:    [10]float64{-1, -1, -2, -3, -2, -2, -1, -1, -1, -1},
 		Width:    1.15,
 		Presence: 0.5,
