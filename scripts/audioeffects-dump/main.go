@@ -1,3 +1,5 @@
+//go:build windows
+
 // audioeffects-dump 抓取网易云 neaudioeffects.dll 的参数 dump。
 //
 // 原理：OutputDebugString 把字符串写进一块命名的共享内存（DBWIN 协议），

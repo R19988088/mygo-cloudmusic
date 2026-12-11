@@ -1,3 +1,5 @@
+//go:build windows
+
 // audioeffects-enablelog 让 neaudioeffects.dll 的调试日志真正输出。
 //
 // 这个 DLL 的日志入口先调 IsDebuggerPresent，没调试器就直接丢弃。本工具把该
@@ -18,15 +20,15 @@ import (
 )
 
 const (
-	th32csSnapProcess   = 0x00000002
-	th32csSnapModule    = 0x00000008
-	th32csSnapModule32  = 0x00000010
-	processVMOperation  = 0x0008
-	processVMWrite      = 0x0020
-	processVMRead       = 0x0010
-	processQueryInfo    = 0x0400
-	memCommit           = 0x1000
-	memReserve          = 0x2000
+	th32csSnapProcess    = 0x00000002
+	th32csSnapModule     = 0x00000008
+	th32csSnapModule32   = 0x00000010
+	processVMOperation   = 0x0008
+	processVMWrite       = 0x0020
+	processVMRead        = 0x0010
+	processQueryInfo     = 0x0400
+	memCommit            = 0x1000
+	memReserve           = 0x2000
 	pageExecuteReadWrite = 0x40
 	pageReadWrite        = 0x04
 	invalidHandle        = ^uintptr(0)

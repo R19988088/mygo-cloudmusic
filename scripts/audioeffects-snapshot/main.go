@@ -1,3 +1,5 @@
+//go:build windows
+
 // audioeffects-snapshot 采集网易云 AudioEffects 实例的参数快照。
 //
 // 先用 vtable 指针（模块基址 + 0x1007c8）在私有内存里定位实例，
@@ -61,10 +63,10 @@ type mbi struct {
 
 type procEntry32 struct {
 	Size, CntUsage, Th32ProcessID, Th32DefaultHeapID, Th32ModuleID uint32
-	CntThreads, Th32ParentPID                                     uint32
-	PcPriClassBase                                                int32
-	DwFlags                                                       uint32
-	SzExeFile                                                     [260]byte
+	CntThreads, Th32ParentPID                                      uint32
+	PcPriClassBase                                                 int32
+	DwFlags                                                        uint32
+	SzExeFile                                                      [260]byte
 }
 
 func moduleBase(h uintptr) (uintptr, error) {
@@ -129,7 +131,9 @@ func read(h, addr uintptr, n int) []byte {
 	return buf
 }
 
-func f32(b []byte, off int) float64 { return float64(math.Float32frombits(binary.LittleEndian.Uint32(b[off:]))) }
+func f32(b []byte, off int) float64 {
+	return float64(math.Float32frombits(binary.LittleEndian.Uint32(b[off:])))
+}
 func u32(b []byte, off int) float64 { return float64(binary.LittleEndian.Uint32(b[off:])) }
 func u8(b []byte, off int) float64  { return float64(b[off]) }
 
@@ -149,35 +153,35 @@ func decode(b []byte) map[string]float64 {
 		"samplerate":    u32(b, 0x54),
 		"bytes_sample":  u32(b, 0x58),
 
-		"bypass":      u8(b, 0x5c),
-		"loudness_on": u8(b, 0x5d),
+		"bypass":        u8(b, 0x5c),
+		"loudness_on":   u8(b, 0x5d),
 		"loudness_gain": f32(b, 0x60),
 		"loudness_peak": f32(b, 0x64),
 
-		"reverb_on":      u8(b, 0x68),
-		"er_on":          u8(b, 0x69),
-		"er_pattern":     u32(b, 0x6c),
-		"er_room_size":   f32(b, 0x70),
+		"reverb_on":         u8(b, 0x68),
+		"er_on":             u8(b, 0x69),
+		"er_pattern":        u32(b, 0x6c),
+		"er_room_size":      f32(b, 0x70),
 		"er_surround_delay": f32(b, 0x74),
-		"rvb_predelay":   f32(b, 0x78),
-		"rvb_decay":      f32(b, 0x7c),
-		"rvb_hf_damping": f32(b, 0x80),
-		"rvb_density":    f32(b, 0x84),
-		"rvb_room_shape": f32(b, 0x88),
-		"rvb_quality":    u32(b, 0x8c),
-		"rvb_diffusion":  f32(b, 0x90),
-		"rvb_swidth":     f32(b, 0x94),
+		"rvb_predelay":      f32(b, 0x78),
+		"rvb_decay":         f32(b, 0x7c),
+		"rvb_hf_damping":    f32(b, 0x80),
+		"rvb_density":       f32(b, 0x84),
+		"rvb_room_shape":    f32(b, 0x88),
+		"rvb_quality":       u32(b, 0x8c),
+		"rvb_diffusion":     f32(b, 0x90),
+		"rvb_swidth":        f32(b, 0x94),
 
-		"tc_on":       u8(b, 0x98),
-		"lvl_in_center": f32(b, 0xd8),
-		"lvl_in_lfe":    f32(b, 0xdc),
-		"lvl_out_front": f32(b, 0xe0),
-		"lvl_out_rear":  f32(b, 0xe4),
+		"tc_on":          u8(b, 0x98),
+		"lvl_in_center":  f32(b, 0xd8),
+		"lvl_in_lfe":     f32(b, 0xdc),
+		"lvl_out_front":  f32(b, 0xe0),
+		"lvl_out_rear":   f32(b, 0xe4),
 		"lvl_out_center": f32(b, 0xe8),
-		"lvl_out_lfe":   f32(b, 0xec),
-		"lvl_dry":       f32(b, 0xf0),
-		"lvl_er":        f32(b, 0xf4),
-		"lvl_reverb":    f32(b, 0xf8),
+		"lvl_out_lfe":    f32(b, 0xec),
+		"lvl_dry":        f32(b, 0xf0),
+		"lvl_er":         f32(b, 0xf4),
+		"lvl_reverb":     f32(b, 0xf8),
 
 		"stereo_on":         u8(b, 0xfc),
 		"stereo_presence":   f32(b, 0x100),
@@ -212,10 +216,10 @@ func decode(b []byte) map[string]float64 {
 		"peq_on":   u8(b, 0x160),
 		"peq_gain": f32(b, 0x164),
 
-		"fir_on":     u8(b, 0x21c),
+		"fir_on":      u8(b, 0x21c),
 		"fir_ir_size": u32(b, 0x230),
-		"hp_on":      u8(b, 0x238),
-		"hp_ir_size": u32(b, 0x24c),
+		"hp_on":       u8(b, 0x238),
+		"hp_ir_size":  u32(b, 0x24c),
 
 		"limiter_on":    u8(b, 0x254),
 		"lim_threshold": f32(b, 0x258),
@@ -370,4 +374,3 @@ func main() {
 		time.Sleep(tick)
 	}
 }
-
